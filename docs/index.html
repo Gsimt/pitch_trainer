@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5fa">
+<meta name="description" content="用手机麦克风练习唱歌音准，实时测音、听音模唱、查看音高曲线。">
+<title>音准练习室 · Pitch Lab</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172141;--soft:#5e6984;--blue:#294de4;--lime:#c9fa73;--edge:#e1e6ef;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f3f5fa;font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}button{border:0;color:inherit;font:inherit;cursor:pointer;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0}
+button:active:not(:disabled){transform:scale(.98)}button:focus-visible{outline:3px solid #fdad32;outline-offset:3px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{width:min(100% - 32px,600px);margin:auto;padding:max(20px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom))}
+.row,header,nav,.split{display:flex;align-items:center}.split,header{justify-content:space-between}.row{gap:9px}
+header{margin-bottom:20px}h1{font-size:20px;font-weight:800;letter-spacing:.03em}header img{width:39px;border-radius:13px}
+.brand{font-size:10px;font-weight:700;letter-spacing:.19em;color:var(--soft);line-height:1.2}
+#help{font-size:13px;font-weight:550;color:var(--soft);min-height:42px}#help svg{width:18px}
+nav{background:#e5eaf3;padding:4px;border-radius:16px;gap:4px;margin-bottom:14px}
+nav button{width:50%;font-weight:650;font-size:15px;min-height:42px;border-radius:12px;color:var(--soft)}nav [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 2px 6px #1f315617}
+.meter{isolation:isolate;position:relative;overflow:hidden;padding:19px 20px 20px;border-radius:26px;color:white;background:radial-gradient(ellipse at 50% 100%,#4669ff 0%,transparent 77%),linear-gradient(150deg,#1736bf,#284cea 55%,#1a38be);box-shadow:0 9px 18px #2a4ada1a}
+.meter:before{content:'';position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#fff2 .85px,transparent 1px);background-size:14px 14px;mask-image:linear-gradient(90deg,black,transparent 42%,transparent 58%,black)}
+.topline{font-size:12px;color:#eff3ff;letter-spacing:.02em}.lamp{width:7px;height:7px;border-radius:50%;background:#c3cffb}.on{background:var(--lime);box-shadow:0 0 0 4px #ccff7020}
+.topline .row{gap:7px}.tuning{font:500 12px ui-monospace,Consolas,monospace}
+.dial{position:relative;width:min(100%,380px);margin:12px auto 0;aspect-ratio:340/168;text-align:center}
+#scale{width:100%;height:100%;display:block;stroke-width:1.4;overflow:visible}#scale text{stroke:none;fill:#d6e1ff;font:500 11px system-ui;text-anchor:middle}
+#pointer{transform-origin:170px 187px;transition:transform .1s linear}
+.reading{position:absolute;inset:auto 0 0}.note{font-size:clamp(44px,15vw,66px);font-weight:670;line-height:1.08;letter-spacing:-.045em}.details{font-size:13px;margin-top:6px;color:#e4ebff}
+#hint{min-height:25px;text-align:center;font-size:15px;font-weight:600;margin:13px 0 15px}#hint.good{color:var(--lime)}
+#go{width:100%;background:var(--lime);color:#142c49;height:52px;border-radius:16px;font-size:16px;font-weight:750;box-shadow:0 4px 10px #0c18742e}#go.active{background:#fff;color:#203bbd}
+#progress{height:5px;background:#ffffff38;border-radius:8px;overflow:hidden;margin:0 0 14px}#fill{display:block;width:0;height:100%;background:var(--lime)}
+.panel{background:#fff;border-radius:22px;box-shadow:0 3px 14px #283f6907;border:1px solid var(--edge);padding:17px 18px 18px;margin-top:14px}
+h2{font-size:16px;letter-spacing:.015em}.sub{font-size:12px;color:var(--soft)}.action{color:var(--blue);background:#eff3ff;padding:0 12px;min-height:38px;font-size:14px;font-weight:650;border-radius:12px}.action svg{width:17px}
+.step{font-size:13px;font-weight:650;gap:1px}.step button{width:36px;height:40px;border-radius:10px}.step button:last-child{margin-right:-9px}.step svg{width:17px}
+.keys{display:flex;position:relative;margin-top:13px;gap:3px;isolation:isolate;user-select:none}
+.keys button{flex:1;min-width:0;height:clamp(110px,30vw,142px);flex-direction:column;justify-content:flex-end;gap:0;padding-bottom:10px;font-size:14px;font-weight:700;background:linear-gradient(#eef1f8,white 40%);border:1px solid #d6deec;border-radius:7px 7px 10px 10px;box-shadow:0 3px #d9e0ed}
+.keys small{font-size:10px;color:var(--soft);font-weight:500;margin-top:2px}.keys .sharp{position:absolute;z-index:1;top:0;width:8.6%;height:55%;background:linear-gradient(#17213a,#303c58);box-shadow:0 3px #111b33,0 5px 6px #10214c40;color:white;border:0;border-radius:4px 4px 7px 7px;font:550 11px system-ui;padding-bottom:6px}
+.keys [aria-pressed=true]{color:white;background:linear-gradient(#5479ff,#2851e8);box-shadow:0 3px #1835ae;border-color:transparent}.keys [aria-pressed=true] small{color:#eff4ff}.keys .sharp[aria-pressed=true]{background:#4062fb;box-shadow:0 3px #1835ae,0 0 0 1px white}
+.tip{color:var(--soft);font-size:12px;margin-top:16px;line-height:1.6}.privacy{justify-content:center;color:var(--soft);margin-top:18px;font-size:12px;gap:5px}.privacy svg{width:15px}
+#error{background:#fff1df;color:#854308;font-size:14px;line-height:1.6;padding:14px;border-radius:15px;margin-top:14px}
+canvas{width:100%;height:142px;display:block;margin-top:8px}#next svg{width:16px}#next{color:var(--blue);font-size:13px;min-height:38px;font-weight:600}
+dialog{color:var(--ink);padding:23px;border:0;border-radius:22px;width:min(92%,445px);max-height:88dvh;line-height:1.7}dialog::backdrop{background:#0a1c4b70}dialog h2{font-size:19px}dialog h3{font-size:15px;margin:17px 0 3px}dialog p{font-size:14px;color:var(--soft)}dialog button{width:36px;height:36px;background:#edf1fa;border-radius:50%}
+@media(max-width:370px){main{width:calc(100% - 22px)}.meter,.panel{padding:14px}.dial{margin-top:10px}.action{padding:0 8px}.step button{width:31px}#hint{font-size:14px}.note{font-size:43px}.details{font-size:12px}h2{font-size:15px}.keys .sharp{font-size:10px}}
+@media(min-width:720px){main{padding-top:32px}.meter{padding:22px 26px 24px}.panel{padding:20px 24px}}
+header{margin-bottom:12px}nav{gap:2px;margin-bottom:12px}nav button{font-size:14px;min-height:40px;gap:0}nav button svg{display:none}
+#today{display:flex;width:100%;justify-content:space-between;font-size:13px;color:#4d5e80;padding:0 3px 13px;min-height:34px}#today b{color:var(--blue)}.bar{flex:1;background:#dee4f1;height:6px;border-radius:10px;overflow:hidden;margin:0 4px}.bar i{background:#4161ec;display:block;height:100%;border-radius:10px}
+.tiny{font-size:13px;color:var(--blue);min-height:36px;font-weight:650}.tools{font-size:13px;margin:12px 3px 0;color:#4c5d7b;min-height:34px}.tools label{cursor:pointer;min-height:34px;gap:6px}.tools input{accent-color:var(--blue);width:17px;height:17px;margin:0}#recLight{color:#fff;letter-spacing:0;background:#b82948;border-radius:8px;padding:2px 6px}
+#clip{display:block;width:100%;height:40px;margin-top:6px}#take{padding:10px 15px 14px;margin-top:8px}#discard,#erase{color:#a63650}#track{height:164px;margin:12px 0 4px}#settings{gap:8px;margin:0 2px 12px}select{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid #d7ddeb;padding:9px 6px;border-radius:10px;max-width:55%}
+#hint{line-height:1.55}#meter[data-mode=range] .note{font-size:clamp(32px,9vw,46px)}#meter[data-mode=blind] .note{font-size:clamp(44px,13vw,62px)}#answers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}#answers button{padding:9px 0;flex-direction:column;gap:1px;border-radius:12px;background:#eef2ff;color:#294de4;font-size:17px;font-weight:bold}#answers small{font-size:12px;font-weight:500}#answers .right,#answers .wrong{opacity:1}#answers .right{color:#116c45;background:#d7f9e5}#answers .wrong{color:#972842;background:#ffe2e9}
+#journal button:not(form button){width:auto;background:none;height:auto;border-radius:0}#plan button{display:grid;grid-template-columns:78px 1fr 91px;gap:6px;width:100%!important;padding:10px 0;font-size:13px;text-align:left}#plan button span:last-child{text-align:right;color:var(--blue)}#log>div{font-size:13px;border-top:1px solid var(--edge);padding:10px 0}#log{max-height:30vh;overflow:auto}#summary{font-size:13px;margin-top:5px}#storage{margin-top:10px;color:#8d5006}#breakdown{font-size:13px;line-height:1.9;margin-top:12px;color:var(--soft)}#takeTitle{font-size:14px}
+@media(max-width:370px){nav button{font-size:13px}#today{font-size:12px}.tools{font-size:12px}#plan button{grid-template-columns:70px 1fr 87px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+<symbol id="headphones" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 1 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></symbol>
+</svg>
+<main>
+<header><div class="row"><img src="./icon-192.png" alt=""><div><h1>音准练习室</h1><div class="brand">PITCH LAB</div></div></div>
+<button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .8-1.5 1.1-1.5 2.3M12 17h.01"/></svg>使用说明</button></header>
+<button id="today"><span>今日 <strong id="time">0:00</strong> / 15 分钟</span><span class="bar"><i id="dailyBar"></i></span><b>计划与历史 ›</b></button>
+<nav aria-label="练习模式"><button id="free" aria-pressed="true">测音</button><button id="practice">模唱</button><button id="range">音域</button><button id="blind">盲听</button><button id="drill">音阶</button></nav>
+<div class="split" id="settings" hidden><select id="pattern" aria-label="音阶方向"><option value="up">五音上行</option><option value="down">五音下行</option><option value="both">五音上下行</option></select><select id="speed" aria-label="每音时长"><option value="1500">慢速 · 1.5 秒</option><option value="1000" selected>中速 · 1 秒</option><option value="750">快速 · 0.75 秒</option></select></div>
+<section class="meter" id="meter" aria-label="音准仪表">
+<div class="split topline"><div class="row"><span id="lamp" class="lamp"></span><span id="status" role="status">麦克风未开启</span><span id="recLight" hidden>录音中</span></div><span class="tuning">A4 = 440 Hz</span></div>
+<div class="dial" id="dial">
+<svg id="scale" viewBox="0 0 340 168" aria-label="音分偏差，左低右高"><g id="marks"></g><g id="pointer"><path d="M170 36v26" stroke="#ceff7a" stroke-width="3"/><circle cx="170" cy="39" r="4" fill="#ceff7a" stroke="none"/></g></svg>
+<div class="reading"><div class="note" id="note">C4</div><div class="details" id="details">参考音 · 261.6 Hz</div></div>
+</div>
+<canvas id="track" hidden aria-label="滚动音轨：白线为当前时间，绿色为目标，白色为人声"></canvas>
+<div id="hint">开启麦克风，试着唱一个长音</div>
+<div id="progress" hidden><i id="fill"></i></div>
+<button id="go"><svg><use id="goIcon" href="#mic"/></svg><span id="goText">开启麦克风</span></button>
+</section>
+<p id="error" role="alert" hidden></p>
+<div class="tools split" id="tools"><label class="row"><input type="checkbox" id="record" autocomplete="off"><span id="recLabel">本次录音回放</span></label><span id="recTip">仅本机 · 最长 60 秒</span></div>
+<section class="panel" id="take" hidden><div class="split"><h2 id="takeTitle">本次回放</h2><button id="discard" class="tiny">删除录音</button></div><audio id="clip" controls controlslist="nodownload"></audio></section>
+<section class="panel" id="quiz" hidden><div class="split"><h2>你听到的是哪个音？</h2><button id="repeat" class="action">再听一次</button></div><div id="answers"></div><p class="tip">固定唱名 · 第 4 组白键。选完才显示正确答案，无需麦克风。</p></section>
+<section class="panel" id="report" hidden><div class="split"><h2 id="resultTitle"></h2><button class="tiny" id="review">查看历史 ›</button></div><div id="breakdown"></div></section>
+<section class="panel" id="chart" hidden>
+<div class="split"><h2>音高曲线</h2><span class="sub" id="chartInfo">最近 6 秒</span></div>
+<canvas id="trace" aria-label="最近六秒的音高变化"></canvas>
+</section>
+<section class="panel" id="piano">
+<div class="split"><div class="row"><h2 id="refTitle">参考音</h2><button class="action" id="listen"><svg><use href="#play"/></svg><span id="listenText">试听 C4</span></button></div>
+<div class="row step"><button id="down" aria-label="降低一个八度"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span id="octave">第 4 组</span><button id="up" aria-label="升高一个八度"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+<div class="keys" id="keys" role="group" aria-label="点按琴键选音并试听"></div>
+<div class="split"><p class="tip" id="tip">点琴键试听。测音时，指针显示与最近音名的偏差。</p><button id="next" hidden><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>换一题</button></div>
+</section>
+<p class="privacy row"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 6 5 9 8 11 3-2 8-5 8-11V5zM9 12l2 2 4-5"/></svg>默认不录音 · 声音与练习记录不上传</p>
+</main>
+<dialog id="journal"><div class="split"><h2>今日计划</h2><form method="dialog"><button aria-label="关闭">×</button></form></div><p id="summary"></p><div id="plan"></div><p class="sub">点项目进入练习。每项独立计时，超时不抵扣其他项目。音域测试按需进行。</p><div class="split"><h3>练习历史</h3><button id="erase" class="tiny">清空记录</button></div><div id="log"></div><p id="storage" hidden>无法保存到本机，记录仅本页有效。</p></dialog>
+<dialog id="guide"><div class="split"><h2>怎么练习？</h2><form method="dialog"><button aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<h3>实时测音</h3><p>在安静的环境里开启麦克风，轻唱「啊」。大字是实际唱出的音名。指针靠左表示偏低，靠右表示偏高，绿色范围是 ±15 音分。一个半音等于 100 音分。此模式按最近的音名判断，不固定目标。</p>
+<h3>听音模唱</h3><p>选一个舒服的音，点「听音并跟唱」。等提示出现后，连续唱约 1.5 秒。指针以目标音为准，超出 ±50 音分会停在边缘。分数按平均绝对偏差计算，每偏 1 音分扣 1 分，最低 0 分。唱错八度也算偏差。</p>
+<h3>音域与盲听</h3><p>在音域页，从舒服的音开始，逐个向下、向上唱，每个音稳定保持至少半秒，点结束查看本次最低与最高稳定音。感觉吃力就停下。盲听页只播放单音，选白键对应的唱名后揭晓答案。</p>
+<h3>音阶与滚动音轨</h3><p>琴键选择音阶的最低音，先听完整示范。倒数后，绿色音块到达竖线时跟唱，白线是你的声音。每音中段计分，漏唱按 0 分计。只含基础练习，不含歌曲。</p>
+<h3>本地记录</h3><p>练习结束后保存时长和结果，不保存声音。勾选本次录音才会临时录制，最长 60 秒，可能收进外放示范。删除、下次录音或刷新页面会丢弃录音。打开计划或说明会结束当前练习。</p>
+<h3>怎么选音？</h3><p>第 4 组从中央 C 开始，唱不上去可以切到第 3 组。「换一题」会在本组白键中随机选音。建议戴耳机，避免外放回声。不要勉强唱高音。</p>
+<h3>权限与安装</h3><p>请用 Chrome 打开 HTTPS 页面并允许麦克风。切到后台会停止测音。安卓可在浏览器菜单选择「安装应用」或「添加到主屏幕」。</p>
+</dialog>
+<script src="./pitch.js"></script>
+<script src="./studio.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.pitchlab.offline'
+    compileSdk 35
+
+    // Pages publishes this same directory. Do not maintain a second web copy.
+    sourceSets.main.assets.srcDirs = [rootProject.file('docs')]
+
+    defaultConfig {
+        applicationId 'io.pitchlab.offline'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.register('verifyWebAssets') {
+    doLast {
+        File web = rootProject.file('docs')
+        File entry = new File(web, 'index.html')
+        if (!entry.isFile()) throw new GradleException("Missing ${entry}")
+        def required = ['app.js', 'pitch.js', 'studio.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
+        (entry.getText('UTF-8') =~ /(?:src|href)=["'](?:\.\/)?([\w.-]+\.(?:js|css|png|webmanifest))["']/).each { match ->
+            required.add(match[1])
+        }
+        required.unique().each { name ->
+            if (!new File(web, name).isFile()) throw new GradleException("Missing asset: docs/${name}")
+        }
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'verifyWebAssets' }

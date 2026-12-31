@@ -1,0 +1,16 @@
+{
+  "name":"音准练习室 · Pitch Lab",
+  "short_name":"音准练习室",
+  "lang":"zh-CN",
+  "description":"实时测音、模唱评分、音域测试、盲听、滚动音阶与每日计划",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#f3f5fa",
+  "theme_color":"#f3f5fa",
+  "icons":[
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
